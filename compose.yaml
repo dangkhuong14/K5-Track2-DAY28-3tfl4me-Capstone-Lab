@@ -16,6 +16,7 @@ services:
       LANGFUSE_DB_PASSWORD: ${LANGFUSE_DB_PASSWORD:?required}
       AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:?required}
     volumes:
+      - ./data/seed:/seed:ro
       - pg_data:/var/lib/postgresql/data
       - ./infra/postgres/initdb:/docker-entrypoint-initdb.d:ro
     networks: [core-net]
