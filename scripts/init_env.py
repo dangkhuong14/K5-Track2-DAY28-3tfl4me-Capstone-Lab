@@ -19,7 +19,8 @@ for key in re.findall(r'^([A-Z][A-Z0-9_]*)=', template, re.M):
     if matches: text = re.sub(pattern, lambda _: key+'='+value, text, flags=re.M)
     else: text = text.rstrip(chr(10))+chr(10)+key+'='+value+chr(10)
 if not p.exists() or p.read_text(encoding='utf-8') != text: p.write_text(text, encoding='utf-8')
-value = re.search(r'^QDRANT_API_KEY=(.*)$', text, re.M).group(1).strip().strip(chr(34)+chr(39))
-secret = pathlib.Path('.work/secrets/qdrant_api_key')
-secret.parent.mkdir(parents=True, exist_ok=True)
-secret.write_text(value+chr(10), encoding='utf-8')
+for env_key, filename in (('QDRANT_API_KEY', 'qdrant_api_key'), ('LITELLM_MASTER_KEY', 'litellm_master_key')):
+    value = re.search(r'^' + env_key + r'=(.*)$', text, re.M).group(1).strip().strip(chr(34)+chr(39))
+    secret = pathlib.Path('.work/secrets/' + filename)
+    secret.parent.mkdir(parents=True, exist_ok=True)
+    secret.write_text(value+chr(10), encoding='utf-8')
