@@ -1,0 +1,14 @@
+PASS: deterministic generator checksums match
+PASS: crm.accounts: CSV = PostgreSQL = 240
+PASS: erp.orders: CSV = PostgreSQL = 2400
+PASS: erp.credit_requests: CSV = PostgreSQL = 360
+PASS: vin-day28-cdc connector and tasks RUNNING
+PASS: connector config retains env placeholder; raw CDC_PASSWORD absent
+PASS: vin.crm.accounts: snapshot messages 240 >= rows 240
+PASS: vin.erp.orders: snapshot messages 2400 >= rows 2400
+PASS: vin.erp.credit_requests: snapshot messages 360 >= rows 360
+PASS: CDC op=u C-1001 credit_vnd=121000000 received in 5.45s
+PASS: original account credit restored
+PASS: second make up PROFILES=core,data succeeded; running container IDs unchanged
+PASS: register-cdc exited 0
+PASS: evidence contains zero values from .env and .llm.env
