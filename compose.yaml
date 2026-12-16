@@ -1,0 +1,117 @@
+name: vin-day28
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    profiles: [core, data, agents, observability]
+    command: [postgres, -c, wal_level=logical, -c, max_replication_slots=4, -c, max_wal_senders=4]
+    mem_limit: 1g
+    environment:
+      POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD:?required}
+      POSTGRES_DB: capstone
+      CDC_PASSWORD: ${CDC_PASSWORD:?required}
+      INGEST_DB_PASSWORD: ${INGEST_DB_PASSWORD:?required}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?required}
+      AIRFLOW_DB_PASSWORD: ${AIRFLOW_DB_PASSWORD:?required}
+      LITELLM_DB_PASSWORD: ${LITELLM_DB_PASSWORD:?required}
+      LANGFUSE_DB_PASSWORD: ${LANGFUSE_DB_PASSWORD:?required}
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:?required}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./infra/postgres/initdb:/docker-entrypoint-initdb.d:ro
+    networks: [core-net]
+    healthcheck:
+      test: [CMD, pg_isready, -U, postgres, -d, capstone]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  minio:
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    profiles: [core, data, agents, observability]
+    mem_limit: 0.8g
+    entrypoint: [/bin/sh, -c]
+    command: ['mkdir -p /data/lake /data/artifacts /data/langfuse && exec minio server /data --console-address :9001']
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?required}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?required}
+    ports: [127.0.0.1:28103:9000, 127.0.0.1:28104:9001]
+    volumes: [minio_data:/data]
+    networks: [core-net]
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1:9000/minio/health/live]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+    profiles: [core, data, agents, observability]
+    mem_limit: 1g
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?required}
+    ports: [127.0.0.1:28107:6333]
+    volumes: [qdrant_data:/qdrant/storage]
+    networks: [core-net]
+    healthcheck:
+      test: [CMD, bash, -c, ':>/dev/tcp/127.0.0.1/6333']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  vllm-embedding:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8
+    profiles: [data, agents, observability]
+    mem_limit: 5g
+    environment:
+      HF_HUB_OFFLINE: '1'
+    command: [--model-id, /models/paraphrase-multilingual-MiniLM-L12-v2, --port, '8000']
+    volumes: [./models:/models:ro]
+    networks: [models]
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1:8000/health]
+      start_period: 120s
+      interval: 10s
+      timeout: 5s
+      retries: 30
+  litellm:
+    image: ghcr.io/berriai/litellm:v1.111.0
+    profiles: [data, agents, observability]
+    mem_limit: 2g
+    ports: [127.0.0.1:28108:4000]
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?required}
+      LITELLM_SALT_KEY: ${LITELLM_SALT_KEY:?required}
+      LITELLM_DB_PASSWORD: ${LITELLM_DB_PASSWORD:?required}
+    env_file:
+      - path: .llm.env
+        required: false
+    entrypoint: [python, /opt/day28/render-litellm-config.py]
+    volumes:
+      - ./infra/litellm/config.template.yaml:/etc/litellm/config.template.yaml:ro
+      - ./scripts/render-litellm-config.py:/opt/day28/render-litellm-config.py:ro
+    networks: [core-net, agents-net, obs-net, models]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      vllm-embedding:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/liveliness', timeout=5)"]
+      start_period: 120s
+      interval: 10s
+      timeout: 5s
+      retries: 30
+networks:
+  core-net: {}
+  agents-net: {}
+  obs-net: {}
+  sandbox-net:
+    internal: true
+  models:
+    internal: true
+volumes:
+  pg_data: {}
+  minio_data: {}
+  qdrant_data: {}
+  kafka_data: {}
+  clickhouse_data: {}
+  redis_data: {}
+  prometheus_data: {}
+  grafana_data: {}

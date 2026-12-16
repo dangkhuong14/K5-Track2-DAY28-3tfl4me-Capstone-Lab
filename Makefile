@@ -12,5 +12,9 @@ verify:
 	        bash "$$script" || exit $$?; \
 	    done; \
 	fi
-models up test stop status seed datacheck logs clean scan demo chaos:
+up stop status logs clean:
+	bash scripts/$@.sh
+models:
+	bash scripts/models.sh
+test seed datacheck scan demo chaos:
 	bash scripts/pending.sh $@
