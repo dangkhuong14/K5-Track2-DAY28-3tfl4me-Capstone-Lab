@@ -20,7 +20,9 @@ models:
 	bash scripts/models.sh
 seed datacheck:
 	bash scripts/$@.sh
-test scan demo chaos:
+test:
+	ACCEPTANCE_EVIDENCE=1 python3 -u -X utf8 tests/run_acceptance.py
+scan demo chaos:
 	bash scripts/pending.sh $@
 unit:
 	docker compose run --rm --no-deps mcp-data python -m unittest discover -s tests -v

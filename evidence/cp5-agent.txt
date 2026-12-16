@@ -1,0 +1,35 @@
+PASS sandbox math
+PASS sandbox network
+PASS sandbox readonly
+PASS sandbox timeout
+PASS sandbox pids
+PASS sandbox oom
+PASS sandbox no leftovers
+make[1]: Entering directory '/mnt/d/AI_ThucChien/Lab28/K5-Track2-DAY28-3tfl4me-Capstone-Lab'
+ACCEPTANCE_EVIDENCE=1 python3 -u -X utf8 tests/run_acceptance.py
+[WARN] Langfuse chưa chạy (CP5)
+PASS c01
+[WARN] Langfuse chưa chạy (CP5)
+PASS c02
+[WARN] Langfuse chưa chạy (CP5)
+PASS c03
+[WARN] Langfuse chưa chạy (CP5)
+[WARN] Langfuse chưa chạy (CP5)
+[WARN] Langfuse chưa chạy (CP5)
+PASS c04
+[WARN] Langfuse chưa chạy (CP5)
+PASS c05
+[WARN] Langfuse chưa chạy (CP5)
+[WARN] Langfuse chưa chạy (CP5)
+PASS c06
+[WARN] Langfuse chưa chạy (CP5)
+PASS c07
+[WARN] Langfuse chưa chạy (CP5)
+[WARN] Langfuse chưa chạy (CP5)
+PASS c08
+[WARN] Langfuse chưa chạy (CP5)
+PASS c09
+[WARN] Langfuse chưa chạy (CP5)
+PASS c10
+Acceptance: 10/10 PASS
+make[1]: Leaving directory '/mnt/d/AI_ThucChien/Lab28/K5-Track2-DAY28-3tfl4me-Capstone-Lab'

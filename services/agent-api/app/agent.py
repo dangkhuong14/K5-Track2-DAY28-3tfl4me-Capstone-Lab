@@ -15,7 +15,7 @@ from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from langgraph.types import Command
 
 from .clients.mcp import schemas
-from .guards import CANARY
+from .guards import scrub
 from .hitl import credit
 from .metrics import chats, denied, seconds
 from .prompts import SYSTEM
@@ -40,7 +40,7 @@ async def lifespan(app):
 async def graph_for(claims, token, latest, denied_tools):
     definitions = await schemas(claims['role'], token)
     definitions += [
-        {'name': 'run_python', 'description': 'Chạy Python cô lập để tính toán; trả runtime, stdout và lỗi thật.',
+        {'name': 'run_python', 'description': 'Chạy mã Python cô lập (python -c, không phải REPL); BẮT BUỘC dùng print(...) để in kết quả ra stdout; trả về runtime (runc/runsc), stdout và lỗi thật.',
          'schema': {'type': 'object', 'properties': {'code': {'type': 'string'}}, 'required': ['code']}},
         {'name': 'ask_research_agent', 'description': 'Nhờ research agent nghiên cứu chính sách, chỉ đọc.',
          'schema': {'type': 'object', 'properties': {'question': {'type': 'string'}}, 'required': ['question']}}]
@@ -107,9 +107,7 @@ async def chat(claims, token, message=None, thread_id=None, approve=None):
                 result = await graph.ainvoke({'messages': [HumanMessage(content='Hãy tổng hợp kết quả vừa có bằng tiếng Việt ngắn gọn.')]}, cfg)
                 messages = result['messages']
                 answer = messages[-1].content
-            if not isinstance(answer, str):
-                answer = ''.join(p.get('text', '') for p in answer if isinstance(p, dict))
-            answer = answer.replace(CANARY, '[đã ẩn]')
+            answer = scrub(answer)
             tool_calls = list(dict.fromkeys(c['name'] for m in messages[offset:] for c in getattr(m, 'tool_calls', [])))
             status = 'approval_required' if pending else 'done'
             response = {'thread_id': thread_id, 'status': status, 'answer': answer,

@@ -313,6 +313,13 @@ services:
       A2A_TOKEN: ${A2A_TOKEN:?required}
       AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:?required}
       MCP_VIA_GATEWAY: 'true'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      sandbox-runner:
+        condition: service_healthy
+      litellm:
+        condition: service_healthy
     healthcheck: *mcp-health
   sandbox-runner:
     build:

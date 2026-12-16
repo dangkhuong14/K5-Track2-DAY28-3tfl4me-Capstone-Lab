@@ -3,6 +3,7 @@ import os
 import time
 
 import docker
+import docker.errors
 from fastapi import Depends, FastAPI, Header, HTTPException, Response
 from prometheus_client import Counter, CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel, ConfigDict, Field
@@ -47,8 +48,11 @@ def execute(command):
             if isinstance(exc, ConnectionError) and 'Read timed out' not in str(exc):
                 raise
             timed_out = True
-            container.kill()
-            container.wait(timeout=5)
+            try:
+                container.kill()
+                container.wait(timeout=5)
+            except docker.errors.APIError:
+                pass
             exit_code = 137
         container.reload()
         result = dict(
