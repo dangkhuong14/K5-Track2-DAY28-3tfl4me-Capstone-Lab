@@ -12,3 +12,4 @@ langgraph-prebuilt==1.0.8
 langchain-core==1.2.7
 langgraph-checkpoint-postgres==3.0.2
 mcp==1.26.0
+langfuse==3.0.8
