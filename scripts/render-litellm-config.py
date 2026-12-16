@@ -32,6 +32,9 @@ def render(template_path='/etc/litellm/config.template.yaml', output_path='/tmp/
     os.environ['DAY28_LLM_MODEL'] = model
     os.environ['DATABASE_URL'] = 'postgresql://litellm:' + quote(os.environ['LITELLM_DB_PASSWORD'], safe='') + '@postgres:5432/litellm'
     config = json.loads(Path(template_path).read_text(encoding='utf-8'))
+    for alias, server in config.get('mcp_servers', {}).items():
+        if server.get('transport') != 'http' or not server.get('url', '').endswith('/mcp'):
+            raise ValueError('Invalid MCP HTTP server: ' + alias)
     llm = config['model_list'][0]
     params = llm['litellm_params']
     params['model'] = 'os.environ/DAY28_LLM_MODEL'

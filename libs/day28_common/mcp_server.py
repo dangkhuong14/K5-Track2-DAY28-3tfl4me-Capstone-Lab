@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from functools import wraps
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.server import Context
+from mcp.server.transport_security import TransportSecuritySettings
 from prometheus_client import Counter, generate_latest, CONTENT_TYPE_LATEST
 from starlette.applications import Starlette
 from starlette.responses import JSONResponse, Response
@@ -39,7 +40,8 @@ def forbidden(server, tool, role):
     raise PermissionError('Forbidden: role ' + role + ' cannot access ' + tool)
 
 def make_server(name, tools):
-    mcp = FastMCP(name, stateless_http=True, json_response=True)
+    mcp = FastMCP(name, stateless_http=True, json_response=True,
+        transport_security=TransportSecuritySettings(allowed_hosts=[name + ':8000', '127.0.0.1:*', 'localhost:*']))
     for tool in tools:
         for outcome in ('ok', 'error', 'denied'):
             calls.labels(name, tool, outcome)
