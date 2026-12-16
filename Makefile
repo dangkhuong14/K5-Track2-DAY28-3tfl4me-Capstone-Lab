@@ -14,5 +14,7 @@ verify:
 	fi
 up stop status logs clean:
 	bash scripts/$@.sh
-models test seed datacheck scan demo chaos:
+models:
+	bash scripts/models.sh
+test seed datacheck scan demo chaos:
 	bash scripts/pending.sh $@

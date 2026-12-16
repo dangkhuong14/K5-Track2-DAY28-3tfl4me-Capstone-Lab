@@ -1,0 +1,27 @@
+Verification via WSL Ubuntu on 2026-12-16; CP1.1 through CP1.3 only.
+CP1.4 and full gateway verification remain pending.
+
+CP1.1
+PASS pg_isready: /var/run/postgresql:5432 - accepting connections
+PASS installed extensions: plpgsql, vector 1.0.0
+PASS SHOW wal_level: logical
+PASS publication day28_publication: crm.accounts, erp.orders, erp.credit_requests
+PASS SET ROLE agent_app: UPDATE crm.accounts denied
+PASS SET ROLE agent_app: DELETE crm.accounts denied
+PASS SET ROLE agent_app: UPDATE erp.credit_requests denied
+PASS SET ROLE agent_app: DELETE erp.credit_requests denied
+
+CP1.2
+PASS make up PROFILES=core: all active services ready
+PASS authenticated S3 ListBuckets: lake, artifacts, langfuse
+PASS Qdrant /collections without api-key: HTTP 401
+PASS Qdrant /collections with api-key: HTTP 200
+PASS second make up PROFILES=core: identical container IDs, zero recreations
+
+CP1.3
+PASS model files checked against HuggingFace API and downloaded
+PASS second make models: existing complete model reused
+vLLM v0.35.0 exited 1: max_model_len 512 exceeds model config limit 128
+No SIGILL observed; see docs/DECISIONS.md for exact spike setup.
+PASS TEI cpu-1.8 fallback: healthy, offline, read-only model mount, 5 GiB limit
+PASS temporary container on models network: OpenAI embeddings HTTP 200 dimensions=384

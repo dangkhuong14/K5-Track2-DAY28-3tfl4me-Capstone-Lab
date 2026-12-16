@@ -55,6 +55,21 @@ services:
       interval: 5s
       timeout: 5s
       retries: 30
+  vllm-embedding:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8
+    profiles: [data, agents, observability]
+    mem_limit: 5g
+    environment:
+      HF_HUB_OFFLINE: '1'
+    command: [--model-id, /models/paraphrase-multilingual-MiniLM-L12-v2, --port, '8000']
+    volumes: [./models:/models:ro]
+    networks: [models]
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1:8000/health]
+      start_period: 120s
+      interval: 10s
+      timeout: 5s
+      retries: 30
 networks:
   core-net: {}
   agents-net: {}
