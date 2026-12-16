@@ -165,6 +165,32 @@ services:
       interval: 10s
       timeout: 5s
       retries: 30
+  pipeline:
+    build:
+      context: .
+      dockerfile: services/pipeline/Dockerfile
+    profiles: [data, agents, observability]
+    mem_limit: 2g
+    ports: [127.0.0.1:28116:8000]
+    networks: [core-net, agents-net, obs-net]
+    environment:
+      PIPELINE_TOKEN: ${PIPELINE_TOKEN:?required}
+      VK_PIPELINE: ${VK_PIPELINE:?required}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?required}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?required}
+      INGEST_DB_PASSWORD: ${INGEST_DB_PASSWORD:?required}
+      QDRANT_API_KEY: ${QDRANT_API_KEY:?required}
+      AWS_ENDPOINT_URL: http://minio:9000
+      AWS_ALLOW_HTTP: "true"
+      AWS_S3_ALLOW_UNSAFE_RENAME: "true"
+    volumes:
+      - ./contracts:/app/contracts:ro
+      - ./data/docs:/app/data/docs:ro
+    depends_on:
+      kafka:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
 networks:
   core-net: {}
   agents-net: {}
