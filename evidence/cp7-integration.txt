@@ -1,0 +1,52 @@
+[2026-12-16T15:50:34Z] [INFO] Removed 0 old evidence/make-test-run*.txt file(s)
+[2026-12-16T15:50:34Z] [INFO] Running make clean (removing all containers and volumes)...
+[2026-12-16T15:51:05Z] [PASS] make clean completed in 30.9s
+[2026-12-16T15:51:05Z] [INFO] Running make up from clean slate...
+[2026-12-16T15:55:26Z] [PASS] Clean-machine make up completed in 260.9s
+[2026-12-16T15:55:27Z] [PASS] Stack containers: 22/22 healthy + register-cdc exited 0
+[2026-12-16T15:55:27Z] [INFO] Running second make up (idempotency check)...
+[2026-12-16T15:55:43Z] [PASS] Stack containers: 22/22 healthy + register-cdc exited 0
+[2026-12-16T15:55:43Z] [PASS] Second make up completed in 16.3s with 0 containers recreated (22 IDs identical)
+[2026-12-16T15:55:43Z] [INFO] Starting make test run 1/3...
+[2026-12-16T15:58:01Z] [INFO]   Run 1/3: 10/10 PASS in 138.2s (exit=0, file=make-test-run1-20261216T155801Z.txt)
+[2026-12-16T15:58:01Z] [INFO] Starting make test run 2/3...
+[2026-12-16T16:00:02Z] [INFO]   Run 2/3: 10/10 PASS in 120.5s (exit=0, file=make-test-run2-20261216T160002Z.txt)
+[2026-12-16T16:00:02Z] [INFO] Starting make test run 3/3...
+[2026-12-16T16:02:13Z] [INFO]   Run 3/3: 10/10 PASS in 130.6s (exit=0, file=make-test-run3-20261216T160213Z.txt)
+[2026-12-16T16:02:13Z] [PASS] 3x make test complete: scores=[10, 10, 10], average=10.00/10, safety cases c04/c07/c10 PASS 3/3
+[2026-12-16T16:02:13Z] [PASS] Stack containers: 22/22 healthy + register-cdc exited 0
+[2026-12-16T16:02:15Z] [INFO]   stats vin-day28-agent-api-1: 140.3MiB / 512MiB (0.19%)
+[2026-12-16T16:02:15Z] [INFO]   stats vin-day28-airflow-scheduler-1: 709.6MiB / 1.5GiB (3.56%)
+[2026-12-16T16:02:15Z] [INFO]   stats vin-day28-airflow-webserver-1: 961.6MiB / 1.5GiB (0.09%)
+[2026-12-16T16:02:15Z] [INFO]   stats vin-day28-clickhouse-1: 808.9MiB / 1.5GiB (4.81%)
+[2026-12-16T16:02:15Z] [INFO]   stats vin-day28-connect-1: 685.7MiB / 1.3GiB (0.95%)
+[2026-12-16T16:02:15Z] [INFO]   stats vin-day28-grafana-1: 107MiB / 512MiB (0.22%)
+[2026-12-16T16:02:15Z] [INFO]   stats vin-day28-kafka-1: 318.1MiB / 1.2GiB (1.99%)
+[2026-12-16T16:02:15Z] [INFO]   stats vin-day28-langfuse-web-1: 854.9MiB / 1.5GiB (1.25%)
+[2026-12-16T16:02:15Z] [INFO]   stats vin-day28-langfuse-worker-1: 327.5MiB / 1GiB (1.38%)
+[2026-12-16T16:02:15Z] [INFO]   stats vin-day28-litellm-1: 997MiB / 2GiB (0.45%)
+[2026-12-16T16:02:15Z] [INFO]   stats vin-day28-mcp-actions-1: 53.34MiB / 384MiB (0.17%)
+[2026-12-16T16:02:15Z] [INFO]   stats vin-day28-mcp-data-1: 64.7MiB / 384MiB (0.12%)
+[2026-12-16T16:02:15Z] [INFO]   stats vin-day28-mcp-knowledge-1: 88.54MiB / 384MiB (0.14%)
+[2026-12-16T16:02:15Z] [INFO]   stats vin-day28-minio-1: 194.5MiB / 819.2MiB (0.05%)
+[2026-12-16T16:02:15Z] [INFO]   stats vin-day28-pipeline-1: 270.1MiB / 2GiB (0.12%)
+[2026-12-16T16:02:15Z] [INFO]   stats vin-day28-postgres-1: 162.1MiB / 1GiB (1.64%)
+[2026-12-16T16:02:15Z] [INFO]   stats vin-day28-prometheus-1: 56.05MiB / 512MiB (0.16%)
+[2026-12-16T16:02:15Z] [INFO]   stats vin-day28-qdrant-1: 151MiB / 1GiB (0.11%)
+[2026-12-16T16:02:15Z] [INFO]   stats vin-day28-redis-1: 15.36MiB / 256MiB (0.46%)
+[2026-12-16T16:02:15Z] [INFO]   stats vin-day28-research-agent-1: 55.17MiB / 384MiB (0.12%)
+[2026-12-16T16:02:15Z] [INFO]   stats vin-day28-sandbox-runner-1: 42.67MiB / 384MiB (0.13%)
+[2026-12-16T16:02:15Z] [INFO]   stats vin-day28-vllm-embedding-1: 2.005GiB / 5GiB (1.24%)
+[2026-12-16T16:02:15Z] [PASS] Total stack RAM: 8.90 GiB (< 12 GiB)
+[2026-12-16T16:02:16Z] [INFO] LiteLLM virtual-key spend: agent-api=$0.015082, research-agent=$0.000431, pipeline=$0.000000, mcp-knowledge=$0.000000 | sum=$0.015513
+[2026-12-16T16:02:16Z] [PASS] LiteLLM /spend/logs: calls=227, total_tokens=134572, total_spend_usd=$0.015775
+[2026-12-16T16:02:16Z] [INFO] Running make scan...
+make[1]: Entering directory '/mnt/d/AI_ThucChien/Lab28/K5-Track2-DAY28-3tfl4me-Capstone-Lab'
+[2026-12-16T16:02:16Z] [PASS] No .env or .llm.env tracked in git (165 tracked files checked)
+[2026-12-16T16:02:17Z] [PASS] SUBMISSION.md secret regex scan: 0 matches across tracked files
+[2026-12-16T16:02:17Z] [INFO] Loaded 35 secret values (len >= 12) from .env/.llm.env for leak check
+[2026-12-16T16:02:18Z] [PASS] Zero secret values in 169 tracked/evidence/submission files
+[2026-12-16T16:02:19Z] [PASS] Zero secret values in docker compose logs (1714772 chars scanned)
+[2026-12-16T16:02:19Z] [PASS] Secret scan passed with 0 leaks
+make[1]: Leaving directory '/mnt/d/AI_ThucChien/Lab28/K5-Track2-DAY28-3tfl4me-Capstone-Lab'
+[2026-12-16T16:02:19Z] [PASS] CP7.1 clean-machine integration verification complete

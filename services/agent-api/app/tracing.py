@@ -23,9 +23,9 @@ _client_init = False
 _bg_tasks = set()
 
 
-def mask(value):
-    if isinstance(value, str):
-        out = value
+def mask(data, **kwargs):
+    if isinstance(data, str):
+        out = data
         for pat in PATTERNS:
             out = pat.sub('***', out)
         for key in SECRET_ENVS:
@@ -33,13 +33,13 @@ def mask(value):
             if secret and len(secret) >= 6:
                 out = out.replace(secret, '***')
         return out
-    if isinstance(value, dict):
-        return {k: mask(v) for k, v in value.items()}
-    if isinstance(value, list):
-        return [mask(v) for v in value]
-    if isinstance(value, tuple):
-        return tuple(mask(v) for v in value)
-    return value
+    if isinstance(data, dict):
+        return {k: mask(v) for k, v in data.items()}
+    if isinstance(data, list):
+        return [mask(v) for v in data]
+    if isinstance(data, tuple):
+        return tuple(mask(v) for v in data)
+    return data
 
 
 def _get_client():
@@ -149,7 +149,10 @@ class TraceContext:
             yield _SpanHandle(span)
         except Exception as exc:
             try:
-                span.update(level='ERROR', status_message=type(exc).__name__)
+                if type(exc).__name__ in ('GraphInterrupt', 'GraphBubbleUp'):
+                    span.update(level='DEFAULT', status_message='approval_required')
+                else:
+                    span.update(level='ERROR', status_message=type(exc).__name__)
             except Exception:
                 pass
             raise
@@ -184,7 +187,10 @@ def chat_span(session_id, user_id, input_data):
         yield ctx
     except Exception as exc:
         try:
-            span.update(level='ERROR', status_message=type(exc).__name__)
+            if type(exc).__name__ in ('GraphInterrupt', 'GraphBubbleUp'):
+                span.update(level='DEFAULT', status_message='approval_required')
+            else:
+                span.update(level='ERROR', status_message=type(exc).__name__)
         except Exception:
             pass
         raise

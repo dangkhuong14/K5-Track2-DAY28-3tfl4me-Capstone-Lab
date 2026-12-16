@@ -1,0 +1,10 @@
+[2026-12-16T16:24:44Z] [INFO] Selected account C-1001 (Công ty TNHH Thương mại An Phát 1, segment=sme): credit_vnd=120,000,000, gold_version=7
+[2026-12-16T16:24:44Z] [PASS] Step 1: Updated crm.accounts C-1001 credit_vnd: 120,000,000 -> 130,000,000
+[2026-12-16T16:26:07Z] [PASS] Step 2: CDC->Gold propagated in 82.8s: gold_version 7->9, /facts/C-1001 credit_vnd=130,000,000
+[2026-12-16T16:26:23Z] [PASS] Step 3: Agent lookup status=done tools=['read_crm', 'query_gold', 'get_lineage']
+[2026-12-16T16:26:23Z] [INFO]   Answer: Hạn mức tín dụng hiện tại của khách hàng C-1001 (Công ty TNHH Thương mại An Phát 1) là **130.000.000 VND**.   Doanh thu xác nhận của khách hàng này là **494.000.000 VND**.  Phiên bản dữ liệu Gold (gold_version) của khách hàng là **9**.
+[2026-12-16T16:26:24Z] [PASS] Step 4a: Agent paused for HITL approval: interrupt={'action': 'create_credit_request', 'account_id': 'C-1001', 'requested_vnd': 150000000, 'reason': 'Demo tang han muc cuoi quy.', 'message': 'Bạn có phê duyệt yêu cầu nâng hạn mức này không?'}
+[2026-12-16T16:26:28Z] [PASS] Step 4b: Analyst approved -> Postgres erp.credit_requests row created: id=R-3804344238, status=submitted, requested_vnd=150,000,000
+[2026-12-16T16:26:28Z] [PASS] Step 5: Langfuse trace verified (sessionId=analyst:demo-e6b2f046884c): http://127.0.0.1:28109/project/vin-day28-project/traces/1e2e0916e855302f8faf643959ae2675
+[2026-12-16T16:26:29Z] [PASS] Cleanup: restored C-1001 credit_vnd=120,000,000 and removed demo row R-3804344238
+[2026-12-16T16:26:29Z] [PASS] End-to-end demo completed successfully
