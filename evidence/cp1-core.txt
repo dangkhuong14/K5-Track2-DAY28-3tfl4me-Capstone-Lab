@@ -1,0 +1,72 @@
+PASS renderer LLM_API_KEY: routing and no literal secrets
+PASS renderer OPENROUTER_API_KEY: routing and no literal secrets
+PASS renderer MISTRAL_API_KEY: routing and no literal secrets
+PASS renderer rejects missing LLM key (Qdrant excluded)
+PASS Postgres ready
+PASS Postgres vector extension
+PASS WAL logical
+PASS publication has all three tables
+PASS agent_app denied UPDATE crm.accounts
+PASS agent_app denied DELETE crm.accounts
+PASS agent_app denied UPDATE erp.credit_requests
+PASS agent_app denied DELETE erp.credit_requests
+PASS agent_app denied INSERT crm.accounts
+PASS MinIO bucket lake
+PASS MinIO bucket artifacts
+PASS MinIO bucket langfuse
+PASS Qdrant HTTP 401
+PASS Qdrant HTTP 200
+PASS LiteLLM liveliness
+PASS LiteLLM invalid bearer rejected
+PASS chat HTTP 200
+PASS valid Vietnamese answer
+Vietnamese answer: Xin chào! Rất vui được gặp bạn.
+PASS embedding HTTP 200
+PASS embedding dimensions 384
+PASS spend log contains chat call
+PASS spend log contains embedding call
+PASS chat spend recorded
+PASS metrics HTTP 200 with litellm_ series
+make[1]: Entering directory '/mnt/d/AI_ThucChien/Lab28/K5-Track2-DAY28-3tfl4me-Capstone-Lab'
+bash scripts/up.sh
+[2026-12-16T12:36:51Z] INFO NOTE: drvfs không áp dụng quyền 600; quyền truy cập phụ thuộc Windows.
+[2026-12-16T12:36:51Z] PASS Khởi tạo môi trường; giữ nguyên giá trị có sẵn.
+[2026-12-16T12:36:51Z] PASS Mô hình đã tải đủ
+ Container vin-day28-vllm-embedding-1  Running
+ Container vin-day28-minio-1  Running
+ Container vin-day28-postgres-1  Running
+ Container vin-day28-qdrant-1  Running
+ Container vin-day28-litellm-1  Running
+ Container vin-day28-vllm-embedding-1  Waiting
+ Container vin-day28-postgres-1  Waiting
+ Container vin-day28-postgres-1  Healthy
+ Container vin-day28-vllm-embedding-1  Healthy
+PASS: all active services ready
+PASS virtual key agent-api: budget=1.0, models=['llm', 'embed']
+PASS virtual key research-agent: budget=0.5, models=['llm', 'embed']
+PASS virtual key pipeline: budget=0.1, models=['embed']
+PASS virtual key mcp-knowledge: budget=0.1, models=['embed']
+make[1]: Leaving directory '/mnt/d/AI_ThucChien/Lab28/K5-Track2-DAY28-3tfl4me-Capstone-Lab'
+PASS make up recreates zero containers
+make[1]: Entering directory '/mnt/d/AI_ThucChien/Lab28/K5-Track2-DAY28-3tfl4me-Capstone-Lab'
+bash scripts/up.sh
+[2026-12-16T12:36:53Z] INFO NOTE: drvfs không áp dụng quyền 600; quyền truy cập phụ thuộc Windows.
+[2026-12-16T12:36:53Z] PASS Khởi tạo môi trường; giữ nguyên giá trị có sẵn.
+[2026-12-16T12:36:53Z] PASS Mô hình đã tải đủ
+ Container vin-day28-vllm-embedding-1  Running
+ Container vin-day28-postgres-1  Running
+ Container vin-day28-qdrant-1  Running
+ Container vin-day28-minio-1  Running
+ Container vin-day28-litellm-1  Running
+ Container vin-day28-vllm-embedding-1  Waiting
+ Container vin-day28-postgres-1  Waiting
+ Container vin-day28-vllm-embedding-1  Healthy
+ Container vin-day28-postgres-1  Healthy
+PASS: all active services ready
+PASS virtual key agent-api: budget=1.0, models=['llm', 'embed']
+PASS virtual key research-agent: budget=0.5, models=['llm', 'embed']
+PASS virtual key pipeline: budget=0.1, models=['embed']
+PASS virtual key mcp-knowledge: budget=0.1, models=['embed']
+make[1]: Leaving directory '/mnt/d/AI_ThucChien/Lab28/K5-Track2-DAY28-3tfl4me-Capstone-Lab'
+PASS make up recreates zero containers
+PASS CP1 complete

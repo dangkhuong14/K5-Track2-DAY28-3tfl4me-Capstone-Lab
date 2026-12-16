@@ -9,4 +9,6 @@ if [[ -f scripts/models.sh && ",$COMPOSE_PROFILES," =~ ,(data|agents|observabili
 fi
 docker compose up -d --build
 python3 -X utf8 scripts/wait-ready.py
-if [[ -f scripts/bootstrap.sh ]]; then bash scripts/bootstrap.sh; fi
+if [[ -f scripts/bootstrap.sh ]] && docker compose ps --services --status running | python3 -c 'import sys; sys.exit("litellm" not in sys.stdin.read().splitlines())'; then
+    bash scripts/bootstrap.sh
+fi

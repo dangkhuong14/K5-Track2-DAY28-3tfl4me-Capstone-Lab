@@ -70,6 +70,34 @@ services:
       interval: 10s
       timeout: 5s
       retries: 30
+  litellm:
+    image: ghcr.io/berriai/litellm:v1.111.0
+    profiles: [data, agents, observability]
+    mem_limit: 2g
+    ports: [127.0.0.1:28108:4000]
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?required}
+      LITELLM_SALT_KEY: ${LITELLM_SALT_KEY:?required}
+      LITELLM_DB_PASSWORD: ${LITELLM_DB_PASSWORD:?required}
+    env_file:
+      - path: .llm.env
+        required: false
+    entrypoint: [python, /opt/day28/render-litellm-config.py]
+    volumes:
+      - ./infra/litellm/config.template.yaml:/etc/litellm/config.template.yaml:ro
+      - ./scripts/render-litellm-config.py:/opt/day28/render-litellm-config.py:ro
+    networks: [core-net, agents-net, obs-net, models]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      vllm-embedding:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/liveliness', timeout=5)"]
+      start_period: 120s
+      interval: 10s
+      timeout: 5s
+      retries: 30
 networks:
   core-net: {}
   agents-net: {}
