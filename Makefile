@@ -1,5 +1,7 @@
 PROFILES ?= core,data,agents,observability
 export PROFILES
+SEED ?= 42
+export SEED
 CP ?=
 .PHONY: models up test verify stop status init-env preflight seed datacheck logs clean scan demo chaos
 init-env:
@@ -16,5 +18,7 @@ up stop status logs clean:
 	bash scripts/$@.sh
 models:
 	bash scripts/models.sh
-test seed datacheck scan demo chaos:
+seed datacheck:
+	bash scripts/$@.sh
+test scan demo chaos:
 	bash scripts/pending.sh $@
