@@ -24,7 +24,9 @@ test:
 	ACCEPTANCE_EVIDENCE=1 python3 -u -X utf8 tests/run_acceptance.py
 scan:
 	bash scripts/scan-secrets.sh
-demo chaos:
-	bash scripts/pending.sh $@
+demo:
+	bash scripts/demo.sh
+chaos:
+	bash scripts/chaos.sh
 unit:
 	docker compose run --rm --no-deps mcp-data python -m unittest discover -s tests -v
