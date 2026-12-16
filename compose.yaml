@@ -296,6 +296,24 @@ services:
       JWT_SECRET: ${JWT_SECRET:?required}
       VK_RESEARCH: ${VK_RESEARCH:?required}
     healthcheck: *mcp-health
+  agent-api:
+    build:
+      context: .
+      dockerfile: services/agent-api/Dockerfile
+    profiles: [agents, observability]
+    mem_limit: 512m
+    ports: [127.0.0.1:28101:8000]
+    networks: [agents-net, sandbox-net, obs-net, core-net]
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?required}
+      ANALYST_PASSWORD: ${ANALYST_PASSWORD:?required}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD:?required}
+      VK_AGENT: ${VK_AGENT:?required}
+      SANDBOX_TOKEN: ${SANDBOX_TOKEN:?required}
+      A2A_TOKEN: ${A2A_TOKEN:?required}
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:?required}
+      MCP_VIA_GATEWAY: 'true'
+    healthcheck: *mcp-health
   sandbox-runner:
     build:
       context: .
