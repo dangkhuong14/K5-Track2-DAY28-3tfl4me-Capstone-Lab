@@ -22,3 +22,5 @@ seed datacheck:
 	bash scripts/$@.sh
 test scan demo chaos:
 	bash scripts/pending.sh $@
+unit:
+	docker compose run --rm --no-deps mcp-data python -m unittest discover -s tests -v
