@@ -1,0 +1,17 @@
+CP4 live gateway/MCP/A2A verification
+PASS direct 28112 tools/list: describe_dataset, get_lineage, query_gold, read_crm, read_erp
+PASS direct 28113 tools/list: get_document, search_documents
+PASS direct 28114 tools/list: create_credit_request
+PASS LiteLLM /mcp/ tools/list: mcp_actions-create_credit_request, mcp_data-describe_dataset, mcp_data-get_lineage, mcp_data-query_gold, mcp_data-read_crm, mcp_data-read_erp, mcp_knowledge-get_document, mcp_knowledge-search_documents
+PASS viewer read_erp Forbidden at MCP server through gateway AND direct
+PASS viewer Qdrant search role filter and exact-document access controls
+PASS research Qdrant search role filter and exact-document access controls
+PASS analyst Qdrant search role filter and exact-document access controls
+PASS poisoned document flagged and wrapped as untrusted data
+PASS analyst idempotency: exactly one SQL row, same request_id, replay=true
+PASS synthetic credit request removed as postgres
+PASS public A2A agent card HTTP 200
+PASS unauthenticated A2A POST HTTP 401
+PASS A2A real policy question completed with [DOC-...] answer and sources
+PASS A2A empty question failed with clear error
+PASS evidence secret scan: zero credential values

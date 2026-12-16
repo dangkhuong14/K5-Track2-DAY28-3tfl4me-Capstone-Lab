@@ -56,9 +56,12 @@ def main():
             endpoint = '/key/generate'
         else:
             raise SystemExit(f'FAIL key info {alias}: HTTP {code}')
-        code, _ = request(endpoint, master, {
+        payload = {
             'key': key, 'key_alias': alias, 'max_budget': budget, 'models': models,
-        })
+        }
+        if variable == 'VK_AGENT':
+            payload['object_permission'] = {'mcp_servers': ['mcp_data', 'mcp_knowledge', 'mcp_actions']}
+        code, _ = request(endpoint, master, payload)
         if code != 200:
             raise SystemExit(f'FAIL key upsert {alias}: HTTP {code}')
         print(f'PASS virtual key {alias}: budget={budget}, models={models}')
