@@ -3,7 +3,7 @@ from app import storage
 from app.steps import contract
 
 def run():
-    contract.run()
+    contract.run(write_artifacts=False)
     with duckdb.connect() as con:
         for name in ("accounts", "orders", "credit_requests"):
             con.register(name, storage.read("silver/" + name))
@@ -21,4 +21,4 @@ def run():
     storage.write("gold/account_facts", facts)
     storage.write("gold/region_summary", regions)
     storage.artifact("manifests/gold-source.json", {n:storage.delta("silver/"+n).version() for n in ("accounts","orders","credit_requests")})
-    return {"changed": True, "rows": facts.num_rows}
+    return {"changed": True, "rows": facts.num_rows, "tables": {"account_facts": facts.num_rows, "region_summary": regions.num_rows}}

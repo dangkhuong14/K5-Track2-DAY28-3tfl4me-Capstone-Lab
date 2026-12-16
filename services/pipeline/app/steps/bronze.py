@@ -11,7 +11,9 @@ SCHEMA = pa.schema([("topic", pa.string()), ("offset_id", pa.int64()), ("key_id"
 
 def run():
     offsets = {}
+    current_bronze_version = None
     try:
+        current_bronze_version = storage.delta("bronze/cdc").version()
         for row in storage.read("bronze/cdc").to_pylist():
             offsets[row["topic"]] = max(offsets.get(row["topic"], -1), row["offset_id"])
     except storage.TableNotFoundError:
@@ -38,6 +40,8 @@ def run():
             try:
                 key = json.loads(msg.key())["id"]
                 envelope = json.loads(msg.value()) if msg.value() else None
+                if envelope is not None and (not isinstance(envelope, dict) or not isinstance(envelope.get("source", {}), dict)):
+                    raise ValueError("Invalid envelope")
                 prefix = dict(zip(TOPICS, ("C", "O", "R")))[msg.topic()]
                 if not re.fullmatch(prefix + r"-[0-9]+", key):
                     raise ValueError("Invalid key")
@@ -54,11 +58,20 @@ def run():
                 storage.artifact(f"quarantine/bronze/{msg.topic()}/{msg.offset()}.json",
                                  {"topic": msg.topic(), "offset_id": msg.offset(), "error": "Invalid CDC envelope"})
                 metrics.invalid.inc()
+                rows.append(dict(topic=msg.topic(), offset_id=msg.offset(), key_id=None,
+                                 op="x", after_json=None, source_ms=0))
     finally:
         consumer.close()
     if rows:
         storage.write("bronze/cdc", pa.Table.from_pylist(rows, schema=SCHEMA), "append")
+        current_bronze_version = storage.delta("bronze/cdc").version()
         stamps = [r["source_ms"] for r in rows if r["source_ms"]]
         if stamps:
-            metrics.cdc_delay.set(max(0, time.time() - max(stamps) / 1000))
-    return {"changed": bool(rows), "rows_appended": len(rows), "rows": len(rows)}
+            metrics.set_cdc_delay(max(0, time.time() - max(stamps) / 1000))
+    try:
+        manifest = json.loads(storage.s3().get_object(Bucket="artifacts", Key="manifests/latest.json")["Body"].read())
+        last_published_bronze_version = manifest.get("bronze_version", -1)
+    except storage.s3().exceptions.NoSuchKey:
+        last_published_bronze_version = -1
+    changed = bool(rows) or (current_bronze_version is not None and current_bronze_version > last_published_bronze_version)
+    return {"changed": changed, "rows_appended": len(rows), "rows": len(rows)}

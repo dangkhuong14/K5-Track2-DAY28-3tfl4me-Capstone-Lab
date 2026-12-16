@@ -22,15 +22,16 @@ def prometheus():
 def execute(step, function):
     with lock:
         run_id = str(uuid4())
-        lineage.emit(step, run_id, "START")
+        inputs, outputs = lineage.DATASETS[step]
+        lineage.emit(step, run_id, "START", inputs, outputs)
         try:
             result = function()
-            lineage.emit(step, run_id, "COMPLETE", result.get("rows", 0))
+            lineage.emit(step, run_id, "COMPLETE", inputs, outputs, result.get("rows", 0), result.get("tables"))
             metrics.steps.labels(step, "ok" if result.get("changed", True) else "noop").inc()
             return result
         except Exception as exc:
             metrics.steps.labels(step, "fail").inc()
-            lineage.emit(step, run_id, "FAIL")
+            lineage.emit(step, run_id, "FAIL", inputs, outputs)
             if isinstance(exc, HTTPException):
                 raise
             raise HTTPException(500, "Pipeline step failed; inspect lineage")

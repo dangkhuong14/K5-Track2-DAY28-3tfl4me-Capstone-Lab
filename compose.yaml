@@ -191,6 +191,56 @@ services:
         condition: service_healthy
       minio:
         condition: service_healthy
+  airflow-webserver:
+    image: apache/airflow:2.11.1-python3.11
+    profiles: [data, agents, observability]
+    mem_limit: 1.5g
+    ports: [127.0.0.1:28102:8080]
+    networks: [core-net, agents-net]
+    environment:
+      AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:?required}
+      <<: &airflow-env
+        AIRFLOW__CORE__EXECUTOR: LocalExecutor
+        AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD:?required}@postgres:5432/airflow
+        AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:?required}
+        AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_SECRET_KEY:?required}
+        AIRFLOW__WEBSERVER__WORKERS: '1'
+        AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'false'
+        AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+        AIRFLOW__API__AUTH_BACKENDS: airflow.api.auth.backend.basic_auth
+        AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: 'true'
+        PIPELINE_TOKEN: ${PIPELINE_TOKEN:?required}
+    volumes: [./infra/airflow/dags:/opt/airflow/dags:ro]
+    command:
+      - bash
+      - -c
+      - 'airflow db migrate && (airflow users create --username admin --password "$$AIRFLOW_ADMIN_PASSWORD" --firstname Lab --lastname Admin --role Admin --email admin@example.local || true) && exec airflow webserver'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)"]
+      start_period: 90s
+      interval: 10s
+      timeout: 5s
+      retries: 30
+  airflow-scheduler:
+    image: apache/airflow:2.11.1-python3.11
+    profiles: [data, agents, observability]
+    mem_limit: 1.5g
+    networks: [core-net, agents-net]
+    environment: *airflow-env
+    volumes: [./infra/airflow/dags:/opt/airflow/dags:ro]
+    command: scheduler
+    depends_on:
+      airflow-webserver:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8974/health', timeout=5)"]
+      start_period: 60s
+      interval: 10s
+      timeout: 5s
+      retries: 30
 networks:
   core-net: {}
   agents-net: {}

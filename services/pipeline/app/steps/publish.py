@@ -14,7 +14,7 @@ def publication():
         raise HTTPException(404, "No publication")
 
 def run():
-    contract.run()
+    contract.run(write_artifacts=False)
     source = json.loads(storage.s3().get_object(Bucket="artifacts",Key="manifests/gold-source.json")["Body"].read())
     if source != {n:storage.delta("silver/"+n).version() for n in ("accounts","orders","credit_requests")}:
         raise HTTPException(409, "Rebuild Gold from current Silver")
@@ -31,10 +31,10 @@ def run():
                 gold_version=excluded.gold_version,updated_at=now()""",
                 [(r["account_id"],r["credit_vnd"],r["confirmed_orders"],r["confirmed_total_vnd"],r["open_requests"],version) for r in rows])
             cur.execute("DELETE FROM serving.account_features WHERE NOT (account_id = ANY(%s))",([r["account_id"] for r in rows],))
-    manifest = {"gold_version":version,"region_summary_version":storage.delta("gold/region_summary").version(),
-                "published_at":datetime.now(timezone.utc).isoformat(),"cdc_delay":metrics.cdc_delay._value.get()}
-    storage.artifact("manifests/latest.json",manifest)
+        manifest = {"gold_version":version,"region_summary_version":storage.delta("gold/region_summary").version(),
+                    "bronze_version":storage.delta("bronze/cdc").version(),
+                    "published_at":datetime.now(timezone.utc).isoformat(),"cdc_delay":metrics.get_cdc_delay()}
+        storage.artifact("manifests/latest.json",manifest)
     metrics.gold_version.set(version)
     metrics.published.set(time.time())
-    metrics.last_publish.set(time.time())
     return {"changed":True,"rows":len(rows),**manifest}

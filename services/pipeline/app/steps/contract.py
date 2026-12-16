@@ -5,7 +5,7 @@ import yaml
 from fastapi import HTTPException
 from app import storage
 
-def run(scope="cdc"):
+def run(scope="cdc", write_artifacts: bool = True):
     spec = yaml.safe_load(Path("/app/contracts/silver.yaml").read_text(encoding="utf-8"))
     checks = [c for c in spec["checks"] if c["scope"] == scope]
     failed = []
@@ -18,8 +18,10 @@ def run(scope="cdc"):
                 failed.append({"name": check["name"], "violations": count})
     run_id = str(uuid4())
     report = {"run_id": run_id, "checks": len(checks), "failed": failed}
-    storage.artifact(f"contracts/{run_id}.json", report)
+    if write_artifacts:
+        storage.artifact(f"contracts/{run_id}.json", report)
     if failed:
-        storage.artifact(f"quarantine/{run_id}.json", report)
+        if write_artifacts:
+            storage.artifact(f"quarantine/{run_id}.json", report)
         raise HTTPException(422, report)
     return {"ok": True, "checks": len(checks)}
