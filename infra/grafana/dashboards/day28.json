@@ -112,7 +112,7 @@
       "gridPos": { "h": 7, "w": 8, "x": 8, "y": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
-        { "refId": "A", "expr": "day28:agent_latency_p95:5m or vector(0)", "legendFormat": "Agent p95" },
+        { "refId": "A", "expr": "max(day28:agent_latency_p95:5m) or vector(0)", "legendFormat": "Agent p95" },
         { "refId": "B", "expr": "histogram_quantile(0.95, sum by (le) (rate(litellm_request_total_latency_metric_bucket[5m])))", "legendFormat": "LiteLLM p95" }
       ],
       "fieldConfig": { "defaults": { "unit": "s" } }
@@ -124,7 +124,7 @@
       "gridPos": { "h": 7, "w": 8, "x": 16, "y": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
-        { "refId": "A", "expr": "time() - day28_pipeline_published_seconds", "legendFormat": "Seconds since publish" }
+        { "refId": "A", "expr": "(time() - day28_pipeline_published_seconds) and (day28_pipeline_published_seconds > 0)", "legendFormat": "Seconds since publish" }
       ],
       "fieldConfig": { "defaults": { "unit": "s" } }
     },

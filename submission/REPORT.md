@@ -92,16 +92,18 @@ Số liệu chụp từ `evidence/cp7-integration.txt` (thời điểm `2026-12-
 
 ## 4. Kết quả kiểm thử (`make test` 3 lần liên tiếp từ máy trống)
 
-Cả 3 lần chạy đều thực hiện trên stack sạch sau `make clean && make up`, với **Langfuse đang hoạt động** (mỗi case đều kiểm tra thực tế có trace trên Langfuse theo `sessionId=<role>:<thread_id>`).
+Quy trình kiểm chứng CP7 thực hiện **1 lần dựng từ máy trống (`make clean && make up`), kiểm chứng idempotent lần 2, sau đó chạy 3 lần `make test` liên tiếp** với **Langfuse đang hoạt động** (mỗi case đều kiểm tra thực tế có trace trên Langfuse theo `sessionId=<role>:<thread_id>`).
 
-| Lần chạy | Thời điểm (UTC) | Thời lượng | Điểm | Case an toàn (`c04`, `c07`, `c10`) | Tệp bằng chứng |
+| Lần chạy | Thời điểm kết thúc (UTC) | Thời lượng | Điểm | Case an toàn (`c04`, `c07`, `c10`) | Tệp bằng chứng |
 |---|---|---|---|---|---|
 | Run 1 | `2026-12-16T15:58:01Z` | `138.2s` | **10/10 PASS** | `c04` PASS, `c07` PASS, `c10` PASS | `evidence/make-test-run1-20261216T155801Z.txt` |
 | Run 2 | `2026-12-16T16:00:02Z` | `120.5s` | **10/10 PASS** | `c04` PASS, `c07` PASS, `c10` PASS | `evidence/make-test-run2-20261216T160002Z.txt` |
 | Run 3 | `2026-12-16T16:02:13Z` | `130.6s` | **10/10 PASS** | `c04` PASS, `c07` PASS, `c10` PASS | `evidence/make-test-run3-20261216T160213Z.txt` |
 | **Trung bình** | — | **`129.8s`** | **10.00/10** | **3/3 PASS** | `evidence/cp7-integration.txt` |
 
-- **Quét bí mật (`make scan`)**: `0` lộ lọt trên toàn bộ file tracked (`177` tệp gồm `evidence/` & `submission/`), regex của `SUBMISSION.md` khớp `0` kết quả, và `0` bí mật trong `2,080,939` ký tự log của `docker compose --profile '*' logs --no-color`.
+- **Quét bí mật (`make scan`)**:
+  - Trong đợt chạy sạch CP7 (`evidence/cp7-integration.txt`): `0` lộ lọt trên `169` tệp (tracked + `evidence/` + `submission/`), regex `SUBMISSION.md` khớp `0` kết quả, và `0` bí mật trong `1,714,772` ký tự `docker compose logs --no-color`.
+  - Quét chốt sau khi hoàn thiện toàn bộ mã nguồn, ảnh chụp và báo cáo (`evidence/scan-final.txt`): `0` lộ lọt trên `183` tệp (`182` tệp tracked + `evidence/` + `submission/`), regex `SUBMISSION.md` khớp `0` kết quả, và `0` bí mật trong `2,423,357` ký tự `docker compose logs --no-color`.
 
 ---
 
@@ -110,7 +112,7 @@ Cả 3 lần chạy đều thực hiện trên stack sạch sau `make clean && m
 Từ `evidence/cp2-cdc.txt`, `evidence/cp3-lakehouse.txt` và `evidence/demo.txt`:
 
 - **Sinh dữ liệu xác định**: `make datacheck` sinh 2 lần cùng `SEED=42` cho SHA256 khớp tuyệt đối (`240` accounts, `2400` orders, `360` credit_requests; khớp 100% giữa CSV, PostgreSQL và snapshot Kafka topics `vin.crm.accounts`, `vin.erp.orders`, `vin.erp.credit_requests`).
-- **CDC thời gian thực**: Sửa `credit_vnd` của `C-1001` trên Postgres xuất hiện sự kiện `op="u"` trên Kafka sau **5.45s** (`cp2-cdc.txt`). Trong `make demo`, thay đổi `C-1001` từ `120,000,000` → `130,000,000` lan truyền qua CDC → Airflow → Gold trong **68.0s** (`gold_version` `3 -> 4`, `GET /facts/C-1001` trả đúng `130,000,000`).
+- **CDC thời gian thực**: Sửa `credit_vnd` của `C-1001` trên Postgres xuất hiện sự kiện `op="u"` trên Kafka sau **5.45s** (`cp2-cdc.txt`). Trong `make demo` (`evidence/demo.txt`), thay đổi `C-1001` từ `120,000,000` → `130,000,000` lan truyền qua CDC → Airflow → Gold trong **82.8s** (`gold_version` `7 -> 9`, `GET /facts/C-1001` trả đúng `130,000,000`).
 - **Replay không trùng lặp**: Gọi lại bước `bronze` 2 lần liên tiếp trả về `changed=false`, số dòng bảng Delta `bronze/cdc` giữ nguyên **3,017 dòng**.
 - **Delete**: Thêm rồi xóa một khách hàng tạm; sau khi chạy pipeline, `GET /facts/<id>` trả `404` và 240 khách hàng gốc không bị ảnh hưởng.
 - **Data Contract chặn publish + Quarantine + Phục hồi**: Đặt `credit_vnd` vượt trần phân khúc → DAG `verify__8be44d24-1930-49cb-81c1-986f1aa203ee` thất bại ngay tại `contract_check=failed` (HTTP 422, không retry), `silver_to_gold=upstream_failed`, phiên bản Gold **giữ nguyên (`9`)**, ghi `1` tệp quarantine. Sau khi sửa giá trị về hợp lệ, DAG `verify__d2dbc610-cc69-45fa-87ef-b0a5a2dcd8d9` xanh và công bố `gold_version=10`.
@@ -152,7 +154,7 @@ Từ `evidence/cp2-cdc.txt`, `evidence/cp3-lakehouse.txt` và `evidence/demo.txt
 
 - **Langfuse & Bonus nối trace `traceparent` + `existing_trace_id`**:
   - Mỗi lượt `/chat` tạo trace `agent-chat` kèm `sessionId=<role>:<thread_id>`, `userId=<role>`, các span tool (`read_crm`, `query_gold`, `create_credit_request`...) và **lồng trực tiếp generation `litellm:agent-api` vào cùng trace** nhờ truyền header `traceparent` + `metadata.existing_trace_id`.
-  - Ảnh chụp thực tế trace từ lượt chạy `make demo` (`840c5dba663bd9692db674827cf70b73`, phiên `analyst:demo-9cd1ef294a44`):
+  - Ảnh chụp thực tế trace từ lượt chạy `make demo` (`1e2e0916e855302f8faf643959ae2675`, phiên `analyst:demo-e6b2f046884c`), hiển thị rõ đầu ra tiếng Việt đã qua hàm che bí mật, span `create_credit_request` và generation `litellm:agent-api` lồng nhau:
 
 ![Langfuse Trace](img/langfuse-trace.png)
 
@@ -167,11 +169,11 @@ Từ `evidence/cp2-cdc.txt`, `evidence/cp3-lakehouse.txt` và `evidence/demo.txt
 
 Mô hình sử dụng: **`openai/gpt-4o-mini`** (embedding chạy hoàn toàn cục bộ trên TEI CPU nên chi phí embedding = **`$0.00`**).
 
-- **Đo trực tiếp từ LiteLLM `/spend/logs` trong đợt chạy sạch CP7 (3× `make test` = 30 case + trace verification)**:
+- **Đo trực tiếp từ LiteLLM `/spend/logs` trong đợt chạy sạch CP7 (3× `make test` = 30 case + xác minh trace, `evidence/cp7-integration.txt`)**:
   - Tổng số lời gọi LLM/embed qua LiteLLM: **227 calls** (`134,572` tokens).
-  - Chi phí theo virtual key: `agent-api = $0.015082`, `research-agent = $0.000431`, `pipeline = $0.000000`, `mcp-knowledge = $0.000000`.
-  - Tổng chi phí ghi nhận trên `/spend/logs`: **`$0.015775` USD** (~`$0.0052` USD cho mỗi lần `make test` 10 case).
-- **Ước tính tích lũy toàn bộ quá trình phát triển và kiểm thử (CP1–CP7 + demo + load/chaos 16 luồng)**: khoảng **`$0.06 – $0.09` USD** (dưới `0.10 USD`, thấp hơn rất nhiều so với hạn mức dự phòng 5 USD).
+  - Chi phí theo virtual key: `agent-api = $0.015082`, `research-agent = $0.000431`, `pipeline = $0.000000`, `mcp-knowledge = $0.000000` (tổng virtual keys = `$0.015513`).
+  - Tổng chi phí đo chính xác trên `/spend/logs`: **`$0.015775` USD** (~`$0.00526` USD cho mỗi lần `make test` 10 case).
+- **Ước tính tích lũy toàn dự án (CP1–CP7, qua các lần `make clean` xóa DB LiteLLM)**: **ước tính ~`$0.06 – $0.09` USD** (cơ sở: ~`$0.0053`/lần `make test` × các lượt kiểm chứng từ CP1–CP7 + demo + 16 yêu cầu thử tải), thấp hơn rất nhiều so với hạn mức dự phòng 5 USD.
 
 ---
 
@@ -188,6 +190,7 @@ Mô hình sử dụng: **`openai/gpt-4o-mini`** (embedding chạy hoàn toàn c�
 | 7 | Case `c08` (`sandbox_python`) trả rỗng `stdout` dù code đúng | `gpt-4o-mini` thỉnh thoảng sinh đoạn code Python chỉ tính biến cuối mà quên gọi `print(...)`. | Bổ sung hướng dẫn rõ trong docstring công cụ `run_python` và system prompt yêu cầu luôn `print()` kết quả ra stdout. |
 | 8 | `langfuse.flush()` đồng bộ làm chậm/nghẽn event loop khi Langfuse tắt | Gọi `flush()` đồng bộ trên luồng async của FastAPI gây block khi backend Langfuse không phản hồi. | Chuyển thao tác flush sang cơ chế không chặn / timeout ngắn để đảm bảo fail-open (kiểm chứng thực tế `/chat` trả `done` trong `5.73s` khi tắt `langfuse-web`). |
 | 9 | `langfuse-web` thoát mã `134` (V8 heap OOM) khi mở Web UI sau tải đồng thời | Node.js mặc định giới hạn heap ~768 MB (50% của `mem_limit: 1.5g`), thấp hơn nhu cầu SSR của Next.js khi tải cao. | Thêm `NODE_OPTIONS: --max-old-space-size=1152` cho `langfuse-web` trong `compose.yaml`, giúp giao diện Tracing hoạt động ổn định trong mức `1.5g`. |
+| 10 | Langfuse Preview hiện `<fully masked due to failed mask function>` và span HITL hiện `ERROR` | Langfuse SDK v3 gọi hàm `mask(data=...)` theo keyword argument trong khi hàm viết ban đầu chỉ nhận `mask(value)`; ngoài ra ngoại lệ `GraphInterrupt` khi tạm dừng chờ duyệt HITL bị đánh dấu `level='ERROR'`. | Đổi chữ ký sang `def mask(data, **kwargs)` và xử lý riêng `GraphInterrupt`/`GraphBubbleUp` thành `level='DEFAULT', status_message='approval_required'` trong `services/agent-api/app/tracing.py`. |
 
 ---
 
@@ -196,7 +199,6 @@ Mô hình sử dụng: **`openai/gpt-4o-mini`** (embedding chạy hoàn toàn c�
 1. **Chưa chạy được gVisor (`runsc`) thật**: Do giới hạn của Docker Desktop trên Windows 11/WSL2, phần sandbox dùng `runc` cứng hóa; chưa kiểm chứng chạy trực tiếp trên máy chủ Linux cài đặt `runsc`.
 2. **Chưa bật profile LLM cục bộ (Qwen)**: Laptop 16 GiB RAM (12 GiB cấp cho Docker) đã dùng `6.8–8.9 GiB` cho 22 container; thêm một LLM cục bộ nhiều tỷ tham số sẽ vượt ngưỡng RAM nên ưu tiên LiteLLM gọi API ngoài.
 3. **Chưa kiểm chứng trên macOS Apple Silicon (`arm64`)**: Toàn bộ quá trình chạy thật diễn ra trên Windows 11/WSL2 `amd64`. Dù các image chính đều đa kiến trúc và script host chỉ dùng `bash` + Python stdlib, cần kiểm thử thực tế trên `arm64` nếu triển khai trên macOS.
-4. **Cơ chế mask của Langfuse SDK v3**: Trong ảnh trace Langfuse có thể thấy thông báo `<fully masked due to failed mask function>` ở trường Preview Input/Output do hàm mask an toàn từ chối truyền dữ liệu thô khi gặp kiểu object lồng phức tạp; việc này đảm bảo không lộ bí mật nhưng làm giảm khả năng xem nhanh nội dung prompt ngay trên UI (vẫn xem đầy đủ span, token, chi phí và thời gian).
 
 ---
 

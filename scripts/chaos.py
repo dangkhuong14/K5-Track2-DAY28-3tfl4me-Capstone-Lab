@@ -21,11 +21,14 @@ def log(level, msg):
 
 
 def load_env():
-    return dict(
-        line.split('=', 1)
-        for line in Path('.env').read_text(encoding='utf-8').splitlines()
-        if line and not line.startswith('#') and '=' in line
-    )
+    env = {}
+    for line in Path('.env').read_text(encoding='utf-8').splitlines():
+        line = line.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        k, _, v = line.partition('=')
+        env[k.strip()] = v.strip().strip('"\'')
+    return env
 
 
 def run(*args):

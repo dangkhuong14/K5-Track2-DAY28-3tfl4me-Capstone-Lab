@@ -8,7 +8,7 @@ Nền tảng **Trợ lý dữ liệu nội bộ** chạy trọn bộ bằng Dock
 
 ## Hướng dẫn chạy từ máy trống (≤ 10 lệnh)
 
-> **Yêu cầu máy**: Docker + Docker Compose `>= 2.24`, **RAM cấp cho Docker tối thiểu `12 GiB`** (trên Windows/WSL2 đặt `memory=12GB` trong `C:\Users\...\ .wslconfig` rồi `wsl --shutdown`), `make`, `bash`, `curl`, `openssl`, `python3` (chỉ dùng thư viện chuẩn, không cần `pip install` trên host). Trên Windows, chạy mọi lệnh `make` trong **WSL Ubuntu**.
+> **Yêu cầu máy**: Docker + Docker Compose `>= 2.24`, **RAM cấp cho Docker tối thiểu `12 GiB`** (trên Windows/WSL2 đặt `memory=12GB` trong `C:\Users\<user>\.wslconfig` rồi `wsl --shutdown`), `make`, `bash`, `curl`, `openssl`, `python3` (chỉ dùng thư viện chuẩn, không cần `pip install` trên host). Trên Windows, chạy mọi lệnh `make` trong **WSL Ubuntu**.
 
 ```bash
 # 1. Clone repo công khai

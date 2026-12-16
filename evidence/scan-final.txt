@@ -1,0 +1,7 @@
+bash scripts/scan-secrets.sh
+[2026-12-16T16:28:15Z] [PASS] No .env or .llm.env tracked in git (182 tracked files checked)
+[2026-12-16T16:28:16Z] [PASS] SUBMISSION.md secret regex scan: 0 matches across tracked files
+[2026-12-16T16:28:16Z] [INFO] Loaded 35 secret values (len >= 12) from .env/.llm.env for leak check
+[2026-12-16T16:28:18Z] [PASS] Zero secret values in 183 tracked/evidence/submission files
+[2026-12-16T16:28:19Z] [PASS] Zero secret values in docker compose logs (2423357 chars scanned)
+[2026-12-16T16:28:19Z] [PASS] Secret scan passed with 0 leaks
