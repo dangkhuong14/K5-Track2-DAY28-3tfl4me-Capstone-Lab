@@ -24,6 +24,37 @@ services:
       interval: 5s
       timeout: 5s
       retries: 30
+  minio:
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    profiles: [core, data, agents, observability]
+    mem_limit: 0.8g
+    entrypoint: [/bin/sh, -c]
+    command: ['mkdir -p /data/lake /data/artifacts /data/langfuse && exec minio server /data --console-address :9001']
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?required}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?required}
+    ports: [127.0.0.1:28103:9000, 127.0.0.1:28104:9001]
+    volumes: [minio_data:/data]
+    networks: [core-net]
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1:9000/minio/health/live]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+    profiles: [core, data, agents, observability]
+    mem_limit: 1g
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?required}
+    ports: [127.0.0.1:28107:6333]
+    volumes: [qdrant_data:/qdrant/storage]
+    networks: [core-net]
+    healthcheck:
+      test: [CMD, bash, -c, ':>/dev/tcp/127.0.0.1/6333']
+      interval: 5s
+      timeout: 5s
+      retries: 30
 networks:
   core-net: {}
   agents-net: {}
