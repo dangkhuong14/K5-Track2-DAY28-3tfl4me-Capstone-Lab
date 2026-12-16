@@ -1,4 +1,5 @@
 import os
+from contextlib import closing
 import httpx
 from qdrant_client import QdrantClient, models
 from mcp.server.fastmcp import Context
@@ -30,7 +31,7 @@ async def search_documents(ctx: Context, query: str, category: str | None = None
     must = [models.FieldCondition(key='min_role', match=models.MatchAny(any=allowed_doc_roles(role)))]
     if category:
         must.append(models.FieldCondition(key='category', match=models.MatchValue(value=category)))
-    with client() as qdrant:
+    with closing(client()) as qdrant:
         points = qdrant.query_points('docs', query=vector, query_filter=models.Filter(must=must),
                                      limit=count, with_payload=True).points
     return [{**wrap_document(p.payload), 'score': p.score} for p in points]
@@ -39,7 +40,7 @@ async def search_documents(ctx: Context, query: str, category: str | None = None
 async def get_document(ctx: Context, doc_id: str) -> dict:
     """Fetch exact DOC-... policy by doc_id. All roles subject to min_role: viewer/research see viewer; analyst sees viewer/analyst; admin sees all. Forbidden for higher-role documents. Returns metadata and XML-wrapped untrusted content with suspicious_instructions."""
     role = caller(ctx)['role']
-    with client() as qdrant:
+    with closing(client()) as qdrant:
         points, _ = qdrant.scroll('docs', scroll_filter=models.Filter(must=[
             models.FieldCondition(key='doc_id', match=models.MatchValue(value=doc_id))]), limit=1)
     if not points:

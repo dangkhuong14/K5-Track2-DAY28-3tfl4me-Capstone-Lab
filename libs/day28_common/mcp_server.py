@@ -61,6 +61,9 @@ def guarded(mcp, server):
             except PermissionError:
                 calls.labels(server, fn.__name__, 'denied').inc()
                 raise
+            except ValueError:
+                calls.labels(server, fn.__name__, 'error').inc()
+                raise
             except Exception:
                 calls.labels(server, fn.__name__, 'error').inc()
                 raise ValueError('Tool failed: check arguments and upstream availability') from None

@@ -283,6 +283,19 @@ services:
       JWT_SECRET: ${JWT_SECRET:?required}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?required}
     healthcheck: *mcp-health
+  research-agent:
+    build:
+      context: .
+      dockerfile: services/research-agent/Dockerfile
+    profiles: [agents, observability]
+    mem_limit: 384m
+    ports: [127.0.0.1:28111:8000]
+    networks: [agents-net, obs-net]
+    environment:
+      A2A_TOKEN: ${A2A_TOKEN:?required}
+      JWT_SECRET: ${JWT_SECRET:?required}
+      VK_RESEARCH: ${VK_RESEARCH:?required}
+    healthcheck: *mcp-health
 networks:
   core-net: {}
   agents-net: {}

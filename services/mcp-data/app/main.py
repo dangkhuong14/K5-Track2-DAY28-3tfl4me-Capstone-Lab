@@ -34,8 +34,8 @@ async def describe_dataset(ctx: Context, name: str | None = None) -> dict:
     schemas = {'accounts': ['id', 'display_name', 'region', 'segment', 'status', 'credit_vnd', 'updated_at'],
         'orders': ['id', 'account_id', 'amount_vnd', 'status', 'updated_at'],
         'credit_requests': ['id', 'account_id', 'requested_vnd', 'reason', 'status', 'idempotency_key', 'updated_at'],
-        'account_facts': ['account_id', 'credit_vnd', 'confirmed_orders', 'confirmed_total_vnd', 'open_requests', 'gold_version'],
-        'region_summary': ['region', 'accounts', 'credit_vnd', 'confirmed_total_vnd']}
+        'account_facts': ['account_id', 'name', 'segment', 'region', 'credit_vnd', 'confirmed_orders', 'confirmed_total_vnd', 'open_requests', 'gold_version'],
+        'region_summary': ['region', 'accounts', 'credit_vnd', 'confirmed_orders', 'confirmed_total_vnd', 'open_requests']}
     if name is not None and name not in schemas:
         raise ValueError('Unknown dataset')
     return {name: schemas[name]} if name else schemas
