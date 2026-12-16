@@ -1,0 +1,43 @@
+name: vin-day28
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    profiles: [core, data, agents, observability]
+    command: [postgres, -c, wal_level=logical, -c, max_replication_slots=4, -c, max_wal_senders=4]
+    mem_limit: 1g
+    environment:
+      POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD:?required}
+      POSTGRES_DB: capstone
+      CDC_PASSWORD: ${CDC_PASSWORD:?required}
+      INGEST_DB_PASSWORD: ${INGEST_DB_PASSWORD:?required}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?required}
+      AIRFLOW_DB_PASSWORD: ${AIRFLOW_DB_PASSWORD:?required}
+      LITELLM_DB_PASSWORD: ${LITELLM_DB_PASSWORD:?required}
+      LANGFUSE_DB_PASSWORD: ${LANGFUSE_DB_PASSWORD:?required}
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:?required}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./infra/postgres/initdb:/docker-entrypoint-initdb.d:ro
+    networks: [core-net]
+    healthcheck:
+      test: [CMD, pg_isready, -U, postgres, -d, capstone]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+networks:
+  core-net: {}
+  agents-net: {}
+  obs-net: {}
+  sandbox-net:
+    internal: true
+  models:
+    internal: true
+volumes:
+  pg_data: {}
+  minio_data: {}
+  qdrant_data: {}
+  kafka_data: {}
+  clickhouse_data: {}
+  redis_data: {}
+  prometheus_data: {}
+  grafana_data: {}
