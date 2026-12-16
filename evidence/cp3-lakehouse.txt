@@ -1,0 +1,8 @@
+CP3 lakehouse verification 2026-12-16T13:38:07.617890+00:00
+PASS 1 source update: gold_version 6->8, facts updated in 62.1s
+PASS 2 over-cap: run=verify__8be44d24-1930-49cb-81c1-986f1aa203ee, contract_check=failed, silver_to_gold=upstream_failed, Gold unchanged=9, quarantine=1
+PASS 2 recovery: run=verify__d2dbc610-cc69-45fa-87ef-b0a5a2dcd8d9 success, gold_version=10
+PASS 3 temporary account insert/delete: facts=404, original accounts untouched=240
+PASS 4 replay twice: changed=false, bronze rows unchanged=3017
+PASS 5 semantic search: 384 dimensions, points=46, viewer-only top3=['DOC-CREDIT-01', 'DOC-ORDER-03', 'DOC-VENDOR-02'], docs DAG=verify__1e225e72-aa13-43d3-be99-d8fc26519ce4 success
+PASS lineage artifacts exist; all five PHASES checks passed

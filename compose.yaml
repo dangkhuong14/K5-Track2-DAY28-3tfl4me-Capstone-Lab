@@ -165,6 +165,82 @@ services:
       interval: 10s
       timeout: 5s
       retries: 30
+  pipeline:
+    build:
+      context: .
+      dockerfile: services/pipeline/Dockerfile
+    profiles: [data, agents, observability]
+    mem_limit: 2g
+    ports: [127.0.0.1:28116:8000]
+    networks: [core-net, agents-net, obs-net]
+    environment:
+      PIPELINE_TOKEN: ${PIPELINE_TOKEN:?required}
+      VK_PIPELINE: ${VK_PIPELINE:?required}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?required}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?required}
+      INGEST_DB_PASSWORD: ${INGEST_DB_PASSWORD:?required}
+      QDRANT_API_KEY: ${QDRANT_API_KEY:?required}
+      AWS_ENDPOINT_URL: http://minio:9000
+      AWS_ALLOW_HTTP: "true"
+      AWS_S3_ALLOW_UNSAFE_RENAME: "true"
+    volumes:
+      - ./contracts:/app/contracts:ro
+      - ./data/docs:/app/data/docs:ro
+    depends_on:
+      kafka:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+  airflow-webserver:
+    image: apache/airflow:2.11.1-python3.11
+    profiles: [data, agents, observability]
+    mem_limit: 1.5g
+    ports: [127.0.0.1:28102:8080]
+    networks: [core-net, agents-net]
+    environment:
+      AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:?required}
+      <<: &airflow-env
+        AIRFLOW__CORE__EXECUTOR: LocalExecutor
+        AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD:?required}@postgres:5432/airflow
+        AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:?required}
+        AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_SECRET_KEY:?required}
+        AIRFLOW__WEBSERVER__WORKERS: '1'
+        AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'false'
+        AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+        AIRFLOW__API__AUTH_BACKENDS: airflow.api.auth.backend.basic_auth
+        AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: 'true'
+        PIPELINE_TOKEN: ${PIPELINE_TOKEN:?required}
+    volumes: [./infra/airflow/dags:/opt/airflow/dags:ro]
+    command:
+      - bash
+      - -c
+      - 'airflow db migrate && (airflow users create --username admin --password "$$AIRFLOW_ADMIN_PASSWORD" --firstname Lab --lastname Admin --role Admin --email admin@example.local || true) && exec airflow webserver'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)"]
+      start_period: 90s
+      interval: 10s
+      timeout: 5s
+      retries: 30
+  airflow-scheduler:
+    image: apache/airflow:2.11.1-python3.11
+    profiles: [data, agents, observability]
+    mem_limit: 1.5g
+    networks: [core-net, agents-net]
+    environment: *airflow-env
+    volumes: [./infra/airflow/dags:/opt/airflow/dags:ro]
+    command: scheduler
+    depends_on:
+      airflow-webserver:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8974/health', timeout=5)"]
+      start_period: 60s
+      interval: 10s
+      timeout: 5s
+      retries: 30
 networks:
   core-net: {}
   agents-net: {}

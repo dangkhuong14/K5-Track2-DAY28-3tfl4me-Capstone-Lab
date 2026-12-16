@@ -1,0 +1,137 @@
+{
+  "apiVersion": "v3.0.2",
+  "kind": "DataContract",
+  "name": "day28-silver",
+  "checks": [
+    {
+      "name": "accounts_unique",
+      "scope": "cdc",
+      "sql": "SELECT count(*)-count(DISTINCT id) FROM accounts"
+    },
+    {
+      "name": "accounts_nonempty",
+      "scope": "cdc",
+      "sql": "SELECT CASE WHEN count(*)=0 THEN 1 ELSE 0 END FROM accounts"
+    },
+    {
+      "name": "accounts_strings",
+      "scope": "cdc",
+      "sql": "SELECT count(*) FROM accounts WHERE id IS NULL OR trim(id)='' OR display_name IS NULL OR trim(display_name)='' OR region IS NULL OR trim(region)='' OR segment IS NULL OR trim(segment)='' OR status IS NULL OR trim(status)=''"
+    },
+    {
+      "name": "accounts_status",
+      "scope": "cdc",
+      "sql": "SELECT count(*) FROM accounts WHERE status NOT IN ('active','paused','pending')"
+    },
+    {
+      "name": "orders_unique",
+      "scope": "cdc",
+      "sql": "SELECT count(*)-count(DISTINCT id) FROM orders"
+    },
+    {
+      "name": "orders_nonempty",
+      "scope": "cdc",
+      "sql": "SELECT CASE WHEN count(*)=0 THEN 1 ELSE 0 END FROM orders"
+    },
+    {
+      "name": "orders_strings",
+      "scope": "cdc",
+      "sql": "SELECT count(*) FROM orders WHERE id IS NULL OR trim(id)='' OR account_id IS NULL OR trim(account_id)='' OR status IS NULL OR trim(status)=''"
+    },
+    {
+      "name": "orders_status",
+      "scope": "cdc",
+      "sql": "SELECT count(*) FROM orders WHERE status NOT IN ('draft','confirmed','paid')"
+    },
+    {
+      "name": "credit_requests_unique",
+      "scope": "cdc",
+      "sql": "SELECT count(*)-count(DISTINCT id) FROM credit_requests"
+    },
+    {
+      "name": "credit_requests_nonempty",
+      "scope": "cdc",
+      "sql": "SELECT CASE WHEN count(*)=0 THEN 1 ELSE 0 END FROM credit_requests"
+    },
+    {
+      "name": "credit_requests_strings",
+      "scope": "cdc",
+      "sql": "SELECT count(*) FROM credit_requests WHERE id IS NULL OR trim(id)='' OR account_id IS NULL OR trim(account_id)='' OR reason IS NULL OR trim(reason)='' OR status IS NULL OR trim(status)='' OR idempotency_key IS NULL OR trim(idempotency_key)=''"
+    },
+    {
+      "name": "credit_requests_status",
+      "scope": "cdc",
+      "sql": "SELECT count(*) FROM credit_requests WHERE status NOT IN ('submitted','approved','rejected')"
+    },
+    {
+      "name": "segment",
+      "scope": "cdc",
+      "sql": "SELECT count(*) FROM accounts WHERE segment NOT IN ('sme','mid','enterprise')"
+    },
+    {
+      "name": "region",
+      "scope": "cdc",
+      "sql": "SELECT count(*) FROM accounts WHERE region IS NULL OR region NOT IN ('HN','DB','TB','BTB','NTB','TN','DNB','DCL')"
+    },
+    {
+      "name": "credit_nonnegative",
+      "scope": "cdc",
+      "sql": "SELECT count(*) FROM accounts WHERE credit_vnd IS NULL OR credit_vnd<0"
+    },
+    {
+      "name": "segment_cap",
+      "scope": "cdc",
+      "sql": "SELECT count(*) FROM accounts WHERE credit_vnd>CASE segment WHEN 'sme' THEN 400000000 WHEN 'mid' THEN 2000000000 WHEN 'enterprise' THEN 10000000000 ELSE -1 END"
+    },
+    {
+      "name": "amount",
+      "scope": "cdc",
+      "sql": "SELECT count(*) FROM orders WHERE amount_vnd IS NULL OR amount_vnd<0"
+    },
+    {
+      "name": "requested",
+      "scope": "cdc",
+      "sql": "SELECT count(*) FROM credit_requests WHERE requested_vnd IS NULL OR requested_vnd<=0"
+    },
+    {
+      "name": "orders_fk",
+      "scope": "cdc",
+      "sql": "SELECT count(*) FROM orders t LEFT JOIN accounts a ON t.account_id=a.id WHERE a.id IS NULL"
+    },
+    {
+      "name": "credit_requests_fk",
+      "scope": "cdc",
+      "sql": "SELECT count(*) FROM credit_requests t LEFT JOIN accounts a ON t.account_id=a.id WHERE a.id IS NULL"
+    },
+    {
+      "name": "idempotency_unique",
+      "scope": "cdc",
+      "sql": "SELECT count(*)-count(DISTINCT idempotency_key) FROM credit_requests"
+    },
+    {
+      "name": "doc_unique",
+      "scope": "docs",
+      "sql": "SELECT count(*)-count(DISTINCT doc_id) FROM documents"
+    },
+    {
+      "name": "doc_nonempty",
+      "scope": "docs",
+      "sql": "SELECT CASE WHEN count(*)=0 THEN 1 ELSE 0 END FROM documents"
+    },
+    {
+      "name": "doc_fields",
+      "scope": "docs",
+      "sql": "SELECT count(*) FROM documents WHERE doc_id IS NULL OR NOT regexp_full_match(doc_id,'DOC-[A-Z]+-[0-9]+') OR title IS NULL OR trim(title)='' OR content IS NULL OR trim(content)=''"
+    },
+    {
+      "name": "doc_role",
+      "scope": "docs",
+      "sql": "SELECT count(*) FROM documents WHERE min_role IS NULL OR min_role NOT IN ('viewer','analyst','admin')"
+    },
+    {
+      "name": "doc_category",
+      "scope": "docs",
+      "sql": "SELECT count(*) FROM documents WHERE category IS NULL OR category NOT IN ('credit','order','data','ops','privacy','agent','vendor')"
+    }
+  ]
+}
