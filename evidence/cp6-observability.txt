@@ -1,0 +1,41 @@
+[2026-12-16T15:42:00Z] [PASS] Stack containers: 22/22 healthy + register-cdc exited 0
+[2026-12-16T15:42:02Z] [INFO]   stats vin-day28-agent-api-1: 110.8MiB / 512MiB (0.68%)
+[2026-12-16T15:42:02Z] [INFO]   stats vin-day28-airflow-scheduler-1: 696.8MiB / 1.5GiB (89.31%)
+[2026-12-16T15:42:02Z] [INFO]   stats vin-day28-airflow-webserver-1: 533.7MiB / 1.5GiB (19.45%)
+[2026-12-16T15:42:02Z] [INFO]   stats vin-day28-clickhouse-1: 607.6MiB / 1.5GiB (10.74%)
+[2026-12-16T15:42:02Z] [INFO]   stats vin-day28-connect-1: 464.6MiB / 1.3GiB (1.87%)
+[2026-12-16T15:42:02Z] [INFO]   stats vin-day28-grafana-1: 99.11MiB / 512MiB (1.80%)
+[2026-12-16T15:42:02Z] [INFO]   stats vin-day28-kafka-1: 309.2MiB / 1.2GiB (26.60%)
+[2026-12-16T15:42:02Z] [INFO]   stats vin-day28-langfuse-web-1: 948.7MiB / 1.5GiB (2.43%)
+[2026-12-16T15:42:02Z] [INFO]   stats vin-day28-langfuse-worker-1: 341MiB / 1GiB (150.22%)
+[2026-12-16T15:42:02Z] [INFO]   stats vin-day28-litellm-1: 1.07GiB / 2GiB (0.50%)
+[2026-12-16T15:42:02Z] [INFO]   stats vin-day28-mcp-actions-1: 44.39MiB / 384MiB (0.61%)
+[2026-12-16T15:42:02Z] [INFO]   stats vin-day28-mcp-data-1: 52.18MiB / 384MiB (1.62%)
+[2026-12-16T15:42:02Z] [INFO]   stats vin-day28-mcp-knowledge-1: 85.41MiB / 384MiB (0.32%)
+[2026-12-16T15:42:02Z] [INFO]   stats vin-day28-minio-1: 168.7MiB / 819.2MiB (0.05%)
+[2026-12-16T15:42:02Z] [INFO]   stats vin-day28-pipeline-1: 190.3MiB / 2GiB (7.07%)
+[2026-12-16T15:42:02Z] [INFO]   stats vin-day28-postgres-1: 124.1MiB / 1GiB (7.87%)
+[2026-12-16T15:42:02Z] [INFO]   stats vin-day28-prometheus-1: 111.2MiB / 512MiB (0.77%)
+[2026-12-16T15:42:02Z] [INFO]   stats vin-day28-qdrant-1: 155.5MiB / 1GiB (1.01%)
+[2026-12-16T15:42:02Z] [INFO]   stats vin-day28-redis-1: 17.21MiB / 256MiB (1.41%)
+[2026-12-16T15:42:02Z] [INFO]   stats vin-day28-research-agent-1: 51.21MiB / 384MiB (0.32%)
+[2026-12-16T15:42:02Z] [INFO]   stats vin-day28-sandbox-runner-1: 34.76MiB / 384MiB (0.22%)
+[2026-12-16T15:42:02Z] [INFO]   stats vin-day28-vllm-embedding-1: 720.6MiB / 5GiB (4.03%)
+[2026-12-16T15:42:02Z] [PASS] Total stack RAM: 6.80 GiB (< 12 GiB)
+[2026-12-16T15:42:04Z] [PASS] promtool check rules: SUCCESS: 7 rules found
+[2026-12-16T15:42:04Z] [PASS] Prometheus targets: 10/10 UP (agent-api, litellm, mcp-actions, mcp-data, mcp-knowledge, pipeline, prometheus, qdrant, research-agent, sandbox-runner)
+[2026-12-16T15:42:04Z] [PASS] Prometheus SLO & alert rules loaded (7/7)
+[2026-12-16T15:42:04Z] [INFO] Alert drill: stopping pipeline to trigger ScrapeDown...
+[2026-12-16T15:43:36Z] [PASS] Alert ScrapeDown fired for job=pipeline (state=firing)
+[2026-12-16T15:43:36Z] [INFO] Alert drill: restarting pipeline...
+[2026-12-16T15:44:05Z] [PASS] Alert ScrapeDown resolved and pipeline is healthy again
+[2026-12-16T15:44:05Z] [INFO] Fail-open drill: stopping langfuse-web...
+[2026-12-16T15:44:23Z] [PASS] Langfuse fail-open verified: /chat returned done in 5.73s while langfuse-web was stopped
+[2026-12-16T15:44:23Z] [INFO] Fail-open drill: restarting langfuse-web...
+[2026-12-16T15:44:49Z] [PASS] langfuse-web healthy again after fail-open drill
+[2026-12-16T15:44:53Z] [INFO] Sent analyst /chat (session=analyst:d9b84d156e54430aa30326dc45e85d13, tools=['read_crm'])
+[2026-12-16T15:45:01Z] [PASS] Langfuse trace agent-chat found: trace_id=711aceaf2598c3e89ce5fb6757af4ff3 sessionId=analyst:d9b84d156e54430aa30326dc45e85d13
+[2026-12-16T15:45:01Z] [INFO] Langfuse observations on 711aceaf2598c3e89ce5fb6757af4ff3: [('GENERATION', 'litellm:agent-api'), ('SPAN', 'read_crm'), ('GENERATION', 'litellm:agent-api'), ('SPAN', 'agent-chat')]
+[2026-12-16T15:45:01Z] [PASS] Langfuse trace 711aceaf2598c3e89ce5fb6757af4ff3 contains both tool span (read_crm) AND nested LiteLLM generation (traceparent/existing_trace_id bonus)
+[2026-12-16T15:45:18Z] [PASS] Grafana dashboard day28-overview: 16 panels, 16/16 non-empty via /api/ds/query
+[2026-12-16T15:45:18Z] [PASS] CP6 Observability verification complete

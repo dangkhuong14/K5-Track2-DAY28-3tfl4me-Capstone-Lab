@@ -6,7 +6,7 @@
     }, "model_info": {"mode": "embedding", "input_cost_per_token": 0, "output_cost_per_token": 0}}
   ],
   "general_settings": {"master_key": "os.environ/LITELLM_MASTER_KEY", "database_url": "os.environ/DATABASE_URL"},
-  "litellm_settings": {"callbacks": ["prometheus"]},
+  "litellm_settings": {"callbacks": ["prometheus", "langfuse"]},
   "mcp_servers": {
     "mcp_data": {"url": "http://mcp-data:8000/mcp", "transport": "http"},
     "mcp_knowledge": {"url": "http://mcp-knowledge:8000/mcp", "transport": "http"},

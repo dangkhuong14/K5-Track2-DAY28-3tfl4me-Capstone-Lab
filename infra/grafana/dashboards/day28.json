@@ -47,7 +47,7 @@
       "gridPos": { "h": 4, "w": 4, "x": 8, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
-        { "refId": "A", "expr": "sum(litellm_spend_metric_total) or vector(0)", "legendFormat": "Spend" }
+        { "refId": "A", "expr": "sum(litellm_spend_metric_total)", "legendFormat": "Spend" }
       ],
       "fieldConfig": { "defaults": { "unit": "currencyUSD", "decimals": 4 } }
     },
@@ -101,8 +101,8 @@
       "gridPos": { "h": 7, "w": 8, "x": 0, "y": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
-        { "refId": "A", "expr": "sum(litellm_input_tokens_metric_total) or vector(0)", "legendFormat": "Input tokens" },
-        { "refId": "B", "expr": "sum(litellm_output_tokens_metric_total) or vector(0)", "legendFormat": "Output tokens" }
+        { "refId": "A", "expr": "sum(litellm_input_tokens_metric_total)", "legendFormat": "Input tokens" },
+        { "refId": "B", "expr": "sum(litellm_output_tokens_metric_total)", "legendFormat": "Output tokens" }
       ]
     },
     {
@@ -113,7 +113,7 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         { "refId": "A", "expr": "day28:agent_latency_p95:5m or vector(0)", "legendFormat": "Agent p95" },
-        { "refId": "B", "expr": "histogram_quantile(0.95, sum by (le) (rate(litellm_request_total_latency_metric_bucket[5m]))) or vector(0)", "legendFormat": "LiteLLM p95" }
+        { "refId": "B", "expr": "histogram_quantile(0.95, sum by (le) (rate(litellm_request_total_latency_metric_bucket[5m])))", "legendFormat": "LiteLLM p95" }
       ],
       "fieldConfig": { "defaults": { "unit": "s" } }
     },
