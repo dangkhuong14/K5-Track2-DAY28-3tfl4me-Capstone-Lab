@@ -6,6 +6,7 @@ from prometheus_client import generate_latest, CONTENT_TYPE_LATEST
 from app.auth import authenticate
 from app import lineage, metrics, storage
 from app.steps import bronze, silver, contract, gold, publish
+from app.steps import docs_bronze, docs_silver, docs_contract, docs_embed
 
 app = FastAPI()
 lock = Lock()
@@ -53,6 +54,11 @@ for path, step, function in (("contract-check","contract",contract.run),
     ("silver-to-gold","gold",gold.run),("publish","publish",publish.run),
     ("contract","contract",contract.run),("gold","gold",gold.run)):
     register_step(path, step, function)
+
+for step, function in (("docs_bronze",docs_bronze.run),("docs_silver",docs_silver.run),
+                        ("docs_contract",docs_contract.run),("docs_embed",docs_embed.run)):
+    register_step(step.replace("_","-"),step,function)
+    register_step(step,step,function)
 
 @app.get("/publication", dependencies=[Depends(authenticate)])
 def publication():
