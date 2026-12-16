@@ -1,8 +1,8 @@
-# TEAM
+# TEAM — 3tfl4me (1 thành viên)
 
 | Họ tên | MSSV | GitHub | Vai chính | Vai phụ |
 |---|---|---|---|---|
-| _(điền)_ | | | | |
+| Mai Đăng Khương | 2A202603627 | dangkhuong14 | Toàn bộ vai trò (Platform, Data, Gateway/Tools, Agent, Observability, Tích hợp/Báo cáo) | — |
 
 Vai gợi ý (nhóm 3 người gộp bớt, nhóm 6 người tách riêng):
 - **Platform**: compose, mạng, volume, healthcheck, `make up`, secret/env.

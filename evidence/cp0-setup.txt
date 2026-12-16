@@ -1,0 +1,19 @@
+[2026-12-16T11:51:25Z] INFO CP0: Docker Engine và Compose
+Memory=12547276800 CPUs=8 Runtimes=io.containerd.runc.v2 nvidia runc
+Docker Compose version v2.33.1-desktop.1
+.gitignore:4:*.env	.env
+.gitignore:4:*.env	.llm.env
+[2026-12-16T11:51:26Z] PASS .env và .llm.env ignored; .env.example không ignored
+[2026-12-16T11:51:26Z] INFO NOTE: drvfs không áp dụng quyền 600; quyền truy cập phụ thuộc Windows.
+[2026-12-16T11:51:26Z] PASS Khởi tạo môi trường; giữ nguyên giá trị có sẵn.
+[2026-12-16T11:51:26Z] INFO NOTE: drvfs không áp dụng quyền 600; quyền truy cập phụ thuộc Windows.
+[2026-12-16T11:51:26Z] PASS Khởi tạo môi trường; giữ nguyên giá trị có sẵn.
+[2026-12-16T11:51:26Z] PASS Hai lần init-env có cùng SHA256; qdrant credentials_file tồn tại
+[2026-12-16T11:51:26Z] PASS docker có sẵn
+[2026-12-16T11:51:26Z] PASS python3 có sẵn
+[2026-12-16T11:51:26Z] PASS curl có sẵn
+[2026-12-16T11:51:26Z] PASS openssl có sẵn
+[2026-12-16T11:51:26Z] PASS Docker Compose 2.33.1-desktop.1 >= 2.24
+[2026-12-16T11:51:27Z] PASS Docker Engine RAM >= 11 GiB
+[2026-12-16T11:51:27Z] INFO WARNING: .llm.env thiếu hoặc chưa có khóa LLM được hỗ trợ.
+[2026-12-16T11:51:27Z] PASS CP0 hoàn tất
