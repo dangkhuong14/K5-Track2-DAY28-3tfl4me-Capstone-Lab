@@ -1,11 +1,36 @@
 import json
 import os
+import time
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 
 GROUPS = {'mcp_data': ('describe_dataset', 'read_crm', 'read_erp', 'query_gold', 'get_lineage'),
           'mcp_knowledge': ('search_documents', 'get_document'),
           'mcp_actions': ('create_credit_request',)}
+
+_schemas = {}
+
+
+async def schemas(role, token):
+    cached = _schemas.get(role)
+    if cached and time.monotonic() - cached[0] < 300:
+        return cached[1]
+    items = []
+    for alias in GROUPS:
+        url, headers = connection(alias, token)
+        async with streamablehttp_client(url, headers=headers) as (read, write, _):
+            async with ClientSession(read, write) as session:
+                await session.initialize()
+                result = await session.list_tools()
+                for tool in result.tools:
+                    name = tool.name.split('-', 1)[-1] if tool.name.startswith('mcp_') else tool.name
+                    if not any(item['name'] == name for item in items):
+                        items.append({'name': name, 'description': tool.description or name,
+                                      'schema': tool.inputSchema})
+        if 'litellm' in url:
+            break
+    _schemas[role] = (time.monotonic(), items)
+    return items
 
 
 def connection(alias, token):

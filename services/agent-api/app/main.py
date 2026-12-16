@@ -6,8 +6,37 @@ from .auth import authenticate, login
 from .rbac import enforce
 from .tools import call
 from .clients import sandbox
+from . import agent
 
-app = FastAPI()
+app = FastAPI(lifespan=agent.lifespan)
+
+
+class Chat(BaseModel):
+    message: str = Field(min_length=1)
+    thread_id: str | None = None
+
+
+class Resume(BaseModel):
+    thread_id: str
+    approve: bool
+
+
+@app.post('/chat')
+async def chat(body: Chat, identity=Depends(authenticate)):
+    return await agent.chat(*identity, message=body.message, thread_id=body.thread_id)
+
+
+@app.post('/chat/resume')
+async def resume(body: Resume, identity=Depends(authenticate)):
+    from fastapi import HTTPException
+    if identity[0]['role'] not in ('analyst', 'admin'):
+        raise HTTPException(403, 'Forbidden')
+    return await agent.chat(*identity, thread_id=body.thread_id, approve=body.approve)
+
+
+@app.get('/threads/{thread_id}')
+async def thread(thread_id: str, identity=Depends(authenticate)):
+    return await agent.thread(*identity, thread_id)
 
 
 class Login(BaseModel):
