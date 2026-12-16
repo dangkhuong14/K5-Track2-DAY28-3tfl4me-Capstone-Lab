@@ -352,6 +352,28 @@ services:
       interval: 10s
       timeout: 5s
       retries: 30
+  grafana:
+    image: grafana/grafana:12.1.1
+    profiles: [observability]
+    mem_limit: 512m
+    ports: [127.0.0.1:28105:3000]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?required}
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    networks: [obs-net]
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, wget, -qO-, http://127.0.0.1:3000/api/health]
+      interval: 10s
+      timeout: 5s
+      retries: 30
 networks:
   core-net: {}
   agents-net: {}
